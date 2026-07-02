@@ -1,0 +1,21 @@
+[
+    {
+        "timestamp": "2026-07-02 12:20:30",
+        "title": "Exploring Biases in Machine Learning Models for Neurodegenerative Diseases Diagnosis Through Gait and Voice Analysis",
+        "is_scientific": true,
+        "is_ai": true,
+        "total_tokens": 7392,
+        "models": [
+            "Support Vector Machine (SVM) with a linear kernel",
+            "k-Nearest Neighbors (KNN) with k=5",
+            "Na\u00efve Bayes (NB)",
+            "Linear Discriminant Analysis (LDA)",
+            "Decision Tree (DT)"
+        ],
+        "metrics": [
+            "Accuracy",
+            "Sensitivity",
+            "Specificity"
+        ]
+    }
+]
