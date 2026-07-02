@@ -66,6 +66,27 @@ if uploaded_file is not None:
                         st.write(data.get("conclusion", ""))
 
                     with col2:
+                        # Self-Reflection Visual Block
+                        if data.get("self_reflection"):
+                            st.header("🔍 Model Self-Reflection")
+                            reflection = data.get("self_reflection", {})
+                            score = reflection.get("confidence_score", 0)
+                            
+                            # Display confidence with a color indicator
+                            if score >= 85:
+                                st.success(f"**Confidence Score:** {score}%")
+                            elif score >= 60:
+                                st.warning(f"**Confidence Score:** {score}%")
+                            else:
+                                st.error(f"**Confidence Score:** {score}%")
+                            
+                            st.progress(score / 100)
+                            
+                            st.markdown("**Extraction Notes & Warnings:**")
+                            for note in reflection.get("extraction_notes", []):
+                                st.caption(f"⚠️ {note}")
+                            st.markdown("---")
+                            
                         # Conditional rendering for AI/ML papers
                         if data.get("is_ai_article"):
                             st.header("🤖 Machine Learning Pipeline")

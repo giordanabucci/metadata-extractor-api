@@ -26,6 +26,7 @@ def extract_metadata_from_pdf_bytes(file_content: bytes) -> Tuple[ArticleMetadat
     3. If it is a scientific paper, extract standard metadata (title, authors, abstract, hypotheses, methodology, results, conclusion).
     4. Determine if the core subject of the paper is Applied Artificial Intelligence, specifically Supervised Machine Learning. Set 'is_ai_article'.
     5. If 'is_ai_article' is true, rigorously extract 'ai_pipeline' and 'results_by_metric'.
+    6. Provide a self-reflection analysis under 'self_reflection'. Assign a confidence score (0-100) regarding your extraction accuracy and list notes or warnings if information was missing, implicit, or hard to parse.
     """
 
     try:

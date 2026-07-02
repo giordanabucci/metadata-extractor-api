@@ -1,6 +1,10 @@
 from pydantic import BaseModel, Field
 from typing import List, Optional
 
+class SelfReflection(BaseModel):
+    confidence_score: int = Field(description="Confidence score from 0 to 100 for the overall extraction accuracy.")
+    extraction_notes: List[str] = Field(description="Detailed notes about missing sections, potential ambiguities, or document quality issues.")
+
 class AIPipeline(BaseModel):
     dataset_name: str = Field(description="Name of the dataset used.")
     dataset_description: str = Field(description="Brief description of the dataset characteristics.")
@@ -24,11 +28,6 @@ class ArticleMetadata(BaseModel):
     results: str = Field(description="The main results and outcomes of the study.")
     conclusion: str = Field(description="The final conclusion of the study.")
     
-    ai_pipeline: Optional[AIPipeline] = Field(
-        default=None, 
-        description="Detailed ML pipeline. Fill ONLY if is_ai_article is True."
-    )
-    results_by_metric: Optional[List[MetricResult]] = Field(
-        default=None, 
-        description="Specific results mapped by metric. Fill ONLY if is_ai_article is True."
-    )
+    ai_pipeline: Optional[AIPipeline] = Field(default=None, description="Detailed ML pipeline. Fill ONLY if is_ai_article is True.")
+    results_by_metric: Optional[List[MetricResult]] = Field(default=None, description="Specific results mapped by metric. Fill ONLY if is_ai_article is True.")
+    self_reflection: Optional[SelfReflection] = Field(default=None, description="Model self-evaluation. Fill ONLY if is_scientific_paper is True.")
