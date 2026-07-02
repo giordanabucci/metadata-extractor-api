@@ -1,0 +1,11 @@
+
+# python
+.venv
+__pycache__
+
+# vscode
+.vscode
+
+# SO
+.DS_Store
+*.DS_Store
