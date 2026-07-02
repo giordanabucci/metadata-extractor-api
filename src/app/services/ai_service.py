@@ -29,30 +29,35 @@ def extract_metadata_from_pdf_bytes(file_content: bytes) -> Tuple[ArticleMetadat
     6. Provide a self-reflection analysis under 'self_reflection'. Assign a confidence score (0-100) regarding your extraction accuracy and list notes or warnings if information was missing, implicit, or hard to parse.
     """
 
-    try:
-        response = client.models.generate_content(
-            model=get_settings().model_name,
-            contents=[pdf_part, prompt],
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=ArticleMetadata,
-                temperature=0.1
-            ),
-        )
-        
-        logger.info("Metadata extraction completed by Gemini.")
-        metadata = ArticleMetadata.model_validate_json(response.text)
-        
-        usage = None
-        if response.usage_metadata:
-            usage = TokenUsage(
-                prompt_tokens=response.usage_metadata.prompt_token_count,
-                completion_tokens=response.usage_metadata.candidates_token_count,
-                total_tokens=response.usage_metadata.total_token_count
+    last_error = None
+
+    for model_name in get_settings().fallback_models:
+        try:
+            logger.info(f"Attempting extraction with model: {model_name}")
+
+            response = client.models.generate_content(
+                model=model_name,
+                contents=[pdf_part, prompt],
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=ArticleMetadata,
+                    temperature=0.1
+                ),
             )
-            logger.info(f"Tokens used: {usage.total_tokens}")
             
-        return metadata, usage
-    except Exception as e:
-        logger.error(f"Gemini API multimodal call error: {str(e)}")
-        raise RuntimeError(f"AI API error: {str(e)}")
+            logger.info("Metadata extraction completed by Gemini.")
+            metadata = ArticleMetadata.model_validate_json(response.text)
+            
+            usage = None
+            if response.usage_metadata:
+                usage = TokenUsage(
+                    prompt_tokens=response.usage_metadata.prompt_token_count,
+                    completion_tokens=response.usage_metadata.candidates_token_count,
+                    total_tokens=response.usage_metadata.total_token_count
+                )
+                logger.info(f"Tokens used: {usage.total_tokens}")
+                
+            return metadata, usage
+        except Exception as e:
+            logger.error(f"Gemini API multimodal call error: {str(e)}")
+            raise RuntimeError(f"AI API error: {str(e)}")
