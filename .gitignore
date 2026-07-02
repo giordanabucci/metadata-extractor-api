@@ -2,6 +2,7 @@
 # python
 .venv
 __pycache__
+*.pyc
 
 # vscode
 .vscode
@@ -9,3 +10,7 @@ __pycache__
 # SO
 .DS_Store
 *.DS_Store
+
+# environment
+.env
+.docker
