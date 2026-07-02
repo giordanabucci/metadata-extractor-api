@@ -1,8 +1,7 @@
 import logging
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from app.schemas.api_response import ExtractionResponse
-from app.services.pdf_service import extract_and_chunk_pdf
-from app.services.ai_service import extract_metadata_with_gemini
+from app.services.ai_service import extract_metadata_from_pdf_bytes
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -16,8 +15,7 @@ async def extract_metadata(file: UploadFile = File(...)):
     
     try:
         content = await file.read()
-        chunks = extract_and_chunk_pdf(content)
-        metadata, usage = extract_metadata_with_gemini(chunks)
+        metadata, usage = extract_metadata_from_pdf_bytes(content)
         return ExtractionResponse(data=metadata, usage=usage)
     
     except ValueError as ve:

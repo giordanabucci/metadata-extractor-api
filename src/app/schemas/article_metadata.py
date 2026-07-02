@@ -14,7 +14,8 @@ class MetricResult(BaseModel):
     value: str = Field(description="Value or result achieved for this specific metric.")
 
 class ArticleMetadata(BaseModel):
-    is_ai_article: bool = Field(description="True ONLY if the article applies Supervised Machine Learning or AI.")
+    is_scientific_paper: bool = Field(description="True if the document is a scientific article, paper, or academic study. False if it is an invoice, manual, or unrelated document.")
+    is_ai_article: bool = Field(description="True ONLY if the article applies Supervised Machine Learning.")
     title: str = Field(description="The main title of the scientific article.")
     authors: List[str] = Field(description="List of the article authors.")
     abstract: str = Field(description="The complete abstract of the article.")

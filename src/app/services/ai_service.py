@@ -1,5 +1,5 @@
 import logging
-from typing import List
+from typing import Tuple, Optional
 from google import genai
 from google.genai import types
 from app.schemas.article_metadata import ArticleMetadata
@@ -9,29 +9,29 @@ from app.core.config.settings import get_settings
 logger = logging.getLogger(__name__)
 client = genai.Client(api_key=get_settings().gemini_api_key)
 
-def extract_metadata_with_gemini(chunks: List[str]) -> ArticleMetadata:
-    logger.info(f"Sending {len(chunks)} chunks to Gemini.")
+def extract_metadata_from_pdf_bytes(file_content: bytes) -> Tuple[ArticleMetadata, Optional[TokenUsage]]:
+    logger.info("Sending raw PDF bytes directly to Gemini (Multimodal).")
     
-    formatted_text = "\n\n--- NEXT CHUNK ---\n\n".join(chunks)
+    pdf_part = types.Part.from_bytes(
+        data=file_content,
+        mime_type="application/pdf"
+    )
     
-    prompt = f"""
-    Analyze the extracted text chunks from a scientific article below.
+    prompt = """
+    Analyze the attached PDF document.
     
     INSTRUCTIONS:
-    1. Determine if the core subject of the article is Applied Artificial Intelligence, specifically Supervised Machine Learning.
-    2. If it is, set 'is_ai_article' to true and rigorously extract the data for 'ai_pipeline' and 'results_by_metric'.
-    3. Break down the methodology into the specific ML steps requested in the schema.
-    4. If the article is NOT about applied AI/Supervised ML, set 'is_ai_article' to false and leave the AI-specific fields null.
-    5. Extract the standard metadata (title, authors, abstract, hypotheses, methodology, results, conclusion) regardless of the topic.
-    
-    Article text chunks:
-    {formatted_text}
+    1. Determine if the document is a scientific article, paper, or academic study. Set 'is_scientific_paper' accordingly.
+    2. If 'is_scientific_paper' is false, set all other fields to null and stop.
+    3. If it is a scientific paper, extract standard metadata (title, authors, abstract, hypotheses, methodology, results, conclusion).
+    4. Determine if the core subject of the paper is Applied Artificial Intelligence, specifically Supervised Machine Learning. Set 'is_ai_article'.
+    5. If 'is_ai_article' is true, rigorously extract 'ai_pipeline' and 'results_by_metric'.
     """
 
     try:
         response = client.models.generate_content(
             model=get_settings().model_name,
-            contents=prompt,
+            contents=[pdf_part, prompt],
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_schema=ArticleMetadata,
@@ -39,7 +39,7 @@ def extract_metadata_with_gemini(chunks: List[str]) -> ArticleMetadata:
             ),
         )
         
-        logger.info("Metadata extracted by Gemini.")
+        logger.info("Metadata extraction completed by Gemini.")
         metadata = ArticleMetadata.model_validate_json(response.text)
         
         usage = None
@@ -53,5 +53,5 @@ def extract_metadata_with_gemini(chunks: List[str]) -> ArticleMetadata:
             
         return metadata, usage
     except Exception as e:
-        logger.error(f"Gemini API call error: {str(e)}")
+        logger.error(f"Gemini API multimodal call error: {str(e)}")
         raise RuntimeError(f"AI API error: {str(e)}")
