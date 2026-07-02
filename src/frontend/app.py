@@ -241,8 +241,19 @@ with tab_extractor:
 # TAB 2: DASHBOARD
 # ==========================================
 with tab_dashboard:
-    st.header("📈 Historical Execution Analytics")
-    st.markdown("Monitor API token consumption and analyze trends in the extracted scientific papers.")
+    col_title, col_btn = st.columns([4, 1])
+    
+    with col_title:
+        st.header("📈 Historical Execution Analytics")
+        st.markdown("Monitor API token consumption and analyze trends.")
+        
+    with col_btn:
+        st.write("") # Espaçamento para alinhar com o título
+        if st.button("🗑️ Clear History", type="secondary", use_container_width=True):
+            if os.path.exists(HISTORY_FILE):
+                with open(HISTORY_FILE, "w") as f:
+                    json.dump([], f)
+                st.rerun() # Força o recarregamento imediato da tela
     
     if not os.path.exists(HISTORY_FILE):
         st.info("No historical data found. Process a paper in the Extractor tab to populate this dashboard.")
@@ -252,7 +263,7 @@ with tab_dashboard:
                 history_data = json.load(f)
                 
             if not history_data:
-                 st.info("History file is empty.")
+                 st.info("History file is empty. Process a paper to see analytics.")
             else:
                 df = pd.DataFrame(history_data)
                 
@@ -267,7 +278,6 @@ with tab_dashboard:
                 
                 # --- Infrastructure Analytics ---
                 st.subheader("Token Consumption Over Time")
-                # Group by timestamp (for simple chronologic plot)
                 chart_data = df[['timestamp', 'total_tokens']].set_index('timestamp')
                 st.line_chart(chart_data)
                 
@@ -281,7 +291,6 @@ with tab_dashboard:
                     
                     with col_chart1:
                         st.subheader("Top AI/ML Models Used")
-                        # Explode lists into rows and count
                         if "models" in ai_df.columns:
                             models_exploded = ai_df.explode("models")
                             model_counts = models_exploded["models"].value_counts()
