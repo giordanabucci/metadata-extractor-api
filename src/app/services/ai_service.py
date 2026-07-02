@@ -18,12 +18,16 @@ def extract_metadata_from_pdf_bytes(file_content: bytes) -> Tuple[ArticleMetadat
     )
     
     prompt = """
-    Analyze the attached PDF document.
-    
+    You are an expert academic data extractor. Analyze the attached PDF document.
+    IMPORTANT: Scientific papers often have publisher cover pages (e.g., IEEE, Springer, arXiv) or complex layouts. Always scan beyond the first page to classify the document correctly.
+
     INSTRUCTIONS:
-    1. Determine if the document is a scientific article, paper, or academic study. Set 'is_scientific_paper' accordingly.
+    1. Determine if the document is a scientific article, paper, or academic study. 
+       - Look for sections like: Abstract, Introduction, Methodology, Results, References.
+       - Set 'is_scientific_paper' to true if ANY of these academic markers are present. 
+       - ONLY set it to false if it is blatantly a non-academic document (e.g., a receipt, manual, commercial brochure, or personal letter).
     2. If 'is_scientific_paper' is false, set all other fields to null and stop.
-    3. If it is a scientific paper, extract standard metadata (title, authors, abstract, hypotheses, methodology, results, conclusion).
+    3. If it is a scientific paper (true), extract standard metadata (title, authors, abstract, hypotheses, methodology, results, conclusion).
     4. Determine if the core subject of the paper is Applied Artificial Intelligence, specifically Supervised Machine Learning. Set 'is_ai_article'.
     5. If 'is_ai_article' is true, rigorously extract 'ai_pipeline' and 'results_by_metric'.
     6. Provide a self-reflection analysis under 'self_reflection'. Assign a confidence score (0-100) regarding your extraction accuracy and list notes or warnings if information was missing, implicit, or hard to parse.
