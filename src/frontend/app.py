@@ -12,7 +12,7 @@ st.set_page_config(
 )
 
 API_URL = os.getenv("API_URL", "http://api:8080/api/v1/extract")
-HISTORY_FILE = "/app/src/frontend/history.json"
+HISTORY_FILE = "/tmp/history.json"
 
 def save_to_history(data: dict, usage: dict):
     """Saves a summary of the extraction to a local JSON file for the dashboard."""
